@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Dashboard data is read live from BigQuery through the connector gateway; run project, data project, dataset and location live only in `src/lib/q2c/bq.server.ts` (`BQ`), so switching to another copy of the tables is a one-place change.
+- All SQL lives in `src/lib/q2c/queries.server.ts` and uses named query parameters for filters; never interpolate user input into SQL.
+- Metric rules shared by server and UI (deltas, prior-quarter window, funnel conversions, worst-mover ranking) live in `src/lib/q2c/metrics.ts` and are covered by `src/test/q2c-metrics.test.ts`.
+- Dashboard filters live in URL search params (`searchSchema` / `resolveFilters` in `src/lib/q2c/query-options.ts`); views use `useDeferredValue` so old data stays visible while new queries load.
