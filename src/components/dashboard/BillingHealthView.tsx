@@ -14,7 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { moversQ, syncQ } from "@/lib/q2c/query-options";
-import { rankMovers } from "@/lib/q2c/metrics";
+import { rankMovers, recordFailureRate, syncRoseWithBilling } from "@/lib/q2c/metrics";
 import { fmtDays, fmtInt, fmtPct, fmtSigned } from "@/lib/q2c/format";
 import { ChartTooltipBox, Panel, PillSelect } from "./ui";
 import { cn } from "@/lib/utils";
@@ -60,27 +60,23 @@ export function BillingHealthView({
   const hiName = meta.countries.find((c) => c.code === country)?.name ?? country;
   const chName = channel === "all" ? "all channels" : (meta.channels.find((c) => c.code === channel)?.name ?? channel);
   const hiSeries = sync.filter((r) => r.country === country);
-  const first = hiSeries[0];
-  const latest = hiSeries[hiSeries.length - 1];
 
-  const syncTitle =
-    first && latest
-      ? `${hiName}'s sync failure rate on ${chName} went from ${fmtPct(first.failureRate, 0)} in ${first.quarter} to ${fmtPct(latest.failureRate, 0)} in ${latest.quarter}`
-      : `No sync batches for ${hiName} on ${chName}`;
-
-  // Batch-weighted failure rate for a set of quarters, for the highlighted country or everyone else.
-  const windowRate = (qs: string[], mine: boolean) => {
-    const rs = sync.filter((r) => qs.includes(r.quarter) && (r.country === country) === mine);
-    const b = rs.reduce((a, r) => a + r.batches, 0);
-    return b ? rs.reduce((a, r) => a + (r.failureRate ?? 0) * r.batches, 0) / b : null;
-  };
+  // Record-level failure rate for a set of quarters, for the highlighted country or everyone else.
+  const windowRate = (qs: string[], mine: boolean) =>
+    recordFailureRate(sync.filter((r) => qs.includes(r.quarter) && (r.country === country) === mine));
   const hiPrior = windowRate(movers.priorQuarters, true);
   const hiLast = windowRate(movers.lastQuarters, true);
   const otPrior = windowRate(movers.priorQuarters, false);
   const otLast = windowRate(movers.lastQuarters, false);
   const rowHeight = 30;
-  const selectedMatches = worst && worst.country === country && (worst.channel === channel || channel === "all");
-  const syncRise = hiPrior != null && hiLast != null ? hiLast - hiPrior : 0;
+  const selectedMatches = !!worst && worst.country === country && (worst.channel === channel || channel === "all");
+  const rose = syncRoseWithBilling(hiPrior, hiLast, otPrior, otLast);
+  const pct = (v: number | null) => fmtPct(v, v != null && v < 0.1 ? 2 : 1);
+
+  // Same windows and numbers as the panel title and takeaway.
+  const syncTitle = hiSeries.length
+    ? `${hiName}'s sync record failure rate on ${chName} went from ${pct(hiPrior)} to ${pct(hiLast)} (${priorLbl} → ${lastLbl}); other countries ${pct(otPrior)} to ${pct(otLast)}`
+    : `No sync batches for ${hiName} on ${chName}`;
 
   return (
     <Panel
@@ -89,8 +85,8 @@ export function BillingHealthView({
       busy={deferredChannel !== channel}
       title={
         worst
-          ? selectedMatches && syncRise > 0.05
-            ? `Billing slowed most in ${worst.countryName} · ${worst.channelName}, where ERP/CRM sync failures rose over the same quarters`
+          ? selectedMatches && rose
+            ? `Billing slowed most in ${worst.countryName} · ${worst.channelName}, where sync record failures also rose over the same quarters`
             : `Billing slowed most in ${worst.countryName} · ${worst.channelName}`
           : "No country and channel has billed lines in both windows"
       }
@@ -99,7 +95,7 @@ export function BillingHealthView({
         worst
           ? `${worst.countryName} · ${worst.channelName} order-to-bill went from ${fmtDays(worst.prior)} to ${fmtDays(worst.last)} days (${priorLbl} → ${lastLbl}); ${
               selectedMatches
-                ? `over the same quarters ${hiName}'s ${chName} sync failure rate went from ${fmtPct(hiPrior, 0)} to ${fmtPct(hiLast, 0)}, while other countries went from ${fmtPct(otPrior, 0)} to ${fmtPct(otLast, 0)}${syncRise > 0.05 ? ", so the billing delay moves with the sync failures" : ""}.`
+                ? `over the same quarters ${hiName}'s ${chName} sync record failure rate went from ${pct(hiPrior)} to ${pct(hiLast)}, while other countries went from ${pct(otPrior)} to ${pct(otLast)}${rose ? ", so the billing delay moves with the sync failures" : ""}.`
                 : `select it to compare with its sync failures.`
             } ${movers.lastQuarters.includes("Q3 2026") ? "Q3 2026 is still open and only includes lines already billed." : ""}`
           : undefined
@@ -120,14 +116,14 @@ export function BillingHealthView({
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
-              className="glass-strong shrink-0 rounded-full px-3 py-1 text-[11px] font-medium text-foreground hover:bg-primary-soft"
+              className="glass-strong shrink-0 rounded-full px-3 py-1 text-[11px] font-medium text-foreground hover:bg-neutral-soft"
             >
               {showAll ? "Top 10" : `All ${ranked.length}`}
             </button>
           </div>
           <div className="mb-1 flex gap-4 text-[11px] text-muted-foreground">
             <Legend swatch="bg-chart-muted" label={priorLbl} />
-            <Legend swatch="bg-primary" label={lastLbl} />
+            <Legend swatch="bg-chart-ink" label={lastLbl} />
           </div>
           <div className={cn(showAll && "max-h-[520px] overflow-y-auto pr-1")}>
             <ResponsiveContainer width="100%" height={shown.length * rowHeight + 50}>
@@ -150,7 +146,7 @@ export function BillingHealthView({
                 />
                 <YAxis type="category" dataKey="label" width={215} tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 11 }} />
                 <Tooltip
-                  cursor={{ fill: "var(--primary-soft)", opacity: 0.5 }}
+                  cursor={{ fill: "var(--neutral-soft)", opacity: 0.7 }}
                   content={({ payload }) => {
                     const p = payload?.[0]?.payload as (typeof shown)[number] | undefined;
                     if (!p) return null;
@@ -169,7 +165,7 @@ export function BillingHealthView({
                     <Cell key={r.label} fillOpacity={isSel(r, country, channel) ? 1 : 0.7} />
                   ))}
                 </Bar>
-                <Bar dataKey="last" fill="var(--primary)" radius={[0, 4, 4, 0]} className="cursor-pointer">
+                <Bar dataKey="last" fill="var(--chart-ink)" radius={[0, 4, 4, 0]} className="cursor-pointer">
                   {shown.map((r) => (
                     <Cell key={r.label} fillOpacity={isSel(r, country, channel) ? 1 : 0.55} />
                   ))}
@@ -186,7 +182,7 @@ export function BillingHealthView({
             <div>
               <h4 className="text-sm font-semibold text-foreground">{syncTitle}</h4>
               <p className="text-[11px] text-muted-foreground">
-                Share of ERP/CRM sync batches that failed or partly failed, by sync quarter · one line per country
+                Failed records ÷ records processed, all 7 source channels, by sync quarter · one line per country
               </p>
             </div>
             <PillSelect
@@ -204,7 +200,7 @@ export function BillingHealthView({
                 onClick={() => set({ hc: c.code })}
                 className={cn(
                   "rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
-                  c.code === country ? "bg-primary text-primary-foreground" : "bg-neutral-soft text-muted-foreground hover:bg-primary-soft",
+                  c.code === country ? "bg-primary text-primary-foreground" : "bg-neutral-soft text-muted-foreground hover:bg-chart-faint hover:text-foreground",
                 )}
               >
                 {c.name}
@@ -216,12 +212,12 @@ export function BillingHealthView({
               <CartesianGrid vertical={false} />
               <XAxis dataKey="quarter" tickLine={false} axisLine={false} label={{ value: "Quarter (sync date)", position: "insideBottom", offset: -12 }} />
               <YAxis
-                tickFormatter={(v: number) => `${Math.round(v * 100)}%`}
+                tickFormatter={(v: number) => `${Number((v * 100).toFixed(1))}%`}
                 tickLine={false}
                 axisLine={false}
                 width={52}
-                domain={[0, (max: number) => Math.min(1, Math.ceil((max + 0.05) * 10) / 10)]}
-                label={{ value: "Sync failure rate", angle: -90, position: "insideLeft", offset: 4, style: { textAnchor: "middle" } }}
+                domain={[0, "auto"]}
+                label={{ value: "Record failure rate", angle: -90, position: "insideLeft", offset: 4, style: { textAnchor: "middle" } }}
               />
               <Tooltip
                 content={({ payload, label }) => {
@@ -233,8 +229,8 @@ export function BillingHealthView({
                       {sorted.map((p) => {
                         const name = meta.countries.find((c) => c.code === p.dataKey)?.name;
                         return (
-                          <p key={String(p.dataKey)} className={cn(p.dataKey === country && "font-semibold text-primary")}>
-                            {name}: {fmtPct(Number(p.value), 1)}
+                          <p key={String(p.dataKey)} className={cn(p.dataKey === country && "font-semibold")}>
+                            {name}: {fmtPct(Number(p.value), 2)}
                           </p>
                         );
                       })}
@@ -245,9 +241,9 @@ export function BillingHealthView({
               {countriesInSync
                 .filter((c) => c.code !== country)
                 .map((c) => (
-                  <Line key={c.code} dataKey={c.code} stroke="var(--chart-muted)" strokeWidth={1.25} dot={false} isAnimationActive={false} />
+                  <Line key={c.code} dataKey={c.code} stroke="var(--chart-faint-line)" strokeWidth={1.25} dot={false} isAnimationActive={false} />
                 ))}
-              <Line dataKey={country} stroke="var(--primary)" strokeWidth={3} dot={{ r: 3.5, fill: "var(--primary)" }} isAnimationActive={false} />
+              <Line dataKey={country} stroke="var(--chart-ink)" strokeWidth={3} dot={{ r: 3.5, fill: "var(--chart-ink)" }} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

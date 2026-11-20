@@ -1,6 +1,8 @@
 import { BQ, CAL_SCOPE, ERP_CRM_SCOPE, T, runQuery } from "./bq.server";
 import {
   type QuarterMeta,
+  backlogSnapshotDates,
+  dateSk,
   priorQuarter,
   priorWindowDays,
   shortChannelName,
@@ -41,29 +43,24 @@ export async function loadQuarters(): Promise<QuarterMeta[]> {
 }
 
 export async function loadMeta() {
-  const [quarters, countries, channels, roles] = await Promise.all([
+  const [quarters, countries, channels, tiers, architectures, levels] = await Promise.all([
     loadQuarters(),
     runQuery(`SELECT country_code, country_name, sub_region FROM ${T("dim_country")} ORDER BY country_name`),
     runQuery(`SELECT channel_code, channel_name, channel_category FROM ${T("dim_source_channel")} ORDER BY channel_sk`),
-    // Departments and levels that actually appear on order lines, by role on the line.
     runQuery(`
-      SELECT 'Sales rep' AS role, e.department, e.job_level, e.level_rank, COUNT(*) AS lines
+      SELECT cu.enterprise_tier AS v, COUNT(*) AS lines
+      FROM ${T("fact_q2c_orders")} o JOIN ${T("dim_customer")} cu ON cu.customer_sk = o.customer_sk
+      GROUP BY 1 ORDER BY 2 DESC`),
+    runQuery(`
+      SELECT su.architecture AS v, COUNT(*) AS lines
+      FROM ${T("fact_q2c_orders")} o JOIN ${T("dim_ea_suite")} su ON su.suite_sk = o.suite_sk
+      GROUP BY 1 ORDER BY 2 DESC`),
+    // Levels of the Enterprise Sales rep on each order line.
+    runQuery(`
+      SELECT e.job_level AS v, MIN(e.level_rank) AS r
       FROM ${T("fact_q2c_orders")} o JOIN ${T("dim_employee")} e ON e.employee_sk = o.sales_rep_sk
-      GROUP BY 1,2,3,4
-      UNION ALL
-      SELECT 'Delivery lead', e.department, e.job_level, e.level_rank, COUNT(*)
-      FROM ${T("fact_q2c_orders")} o JOIN ${T("dim_employee")} e ON e.employee_sk = o.delivery_lead_sk
-      GROUP BY 1,2,3,4
-      ORDER BY 2, 4`),
+      GROUP BY 1 ORDER BY 2`),
   ]);
-  const deptMap = new Map<string, { department: string; role: string; levels: string[] }>();
-  for (const r of roles) {
-    const d = s(r["department"]);
-    if (!deptMap.has(d)) deptMap.set(d, { department: d, role: s(r["role"]), levels: [] });
-    const entry = deptMap.get(d)!;
-    if (!entry.levels.includes(s(r["job_level"]))) entry.levels.push(s(r["job_level"]));
-  }
-  const levels = Array.from(new Set(roles.sort((a, b) => Number(a["level_rank"]) - Number(b["level_rank"])).map((r) => s(r["job_level"]))));
   return {
     source: `${BQ.dataProject}.${BQ.dataset}`,
     quarters,
@@ -74,8 +71,9 @@ export async function loadMeta() {
       fullName: s(r["channel_name"]),
       category: s(r["channel_category"]),
     })),
-    departments: Array.from(deptMap.values()),
-    levels,
+    tiers: tiers.map((r) => s(r["v"])),
+    architectures: architectures.map((r) => s(r["v"])),
+    levels: levels.map((r) => s(r["v"])),
   };
 }
 
@@ -88,6 +86,7 @@ export async function loadKpis(quarter: string) {
   const prev = priorQuarter(quarters, cur.quarter);
   const window = priorWindowDays(cur);
   const params = { cur: cur.quarter, prev: prev?.quarter ?? "", window };
+  const snap = backlogSnapshotDates(cur, prev);
   const scopeWhere = `(c.calendar_quarter = @cur OR (c.calendar_quarter = @prev AND ${DQ} <= @window))`;
 
   const [orders, sync, backlog, series] = await Promise.all([
@@ -117,11 +116,17 @@ export async function loadKpis(quarter: string) {
        GROUP BY 1`,
       params,
     ),
+    // Unbilled backlog as at each snapshot date D: ordered on or before D, not invoiced by D.
     runQuery(
-      `SELECT SUM(o.net_contract_value_usd) AS value, COUNT(*) AS lines
+      `SELECT d AS d, SUM(o.net_contract_value_usd) AS value, COUNT(*) AS lines
        FROM ${T("fact_q2c_orders")} o
-       JOIN ${T("dim_calendar")} c ON c.date_sk = o.quote_date_sk
-       WHERE ${CAL_SCOPE("c")} AND o.order_status = 'Provisioned'`,
+       CROSS JOIN UNNEST([@dcur, @dprev]) AS d
+       WHERE o.quote_date_sk >= 20250401
+         AND o.order_status != 'Cancelled'
+         AND o.order_date_sk <= d
+         AND (o.invoice_date_sk > d OR o.invoice_date_sk IS NULL)
+       GROUP BY d`,
+      { dcur: dateSk(snap.cur), dprev: snap.prev ? dateSk(snap.prev) : 0 },
     ),
     runQuery(
       `SELECT c.calendar_quarter AS q, MIN(c.date_sk) AS k,
@@ -154,12 +159,18 @@ export async function loadKpis(quarter: string) {
     },
     lines: pair(oc?.["lines"], op?.["lines"]),
     billedLines: pair(oc?.["billed_lines"], op?.["billed_lines"]),
-    backlog: { value: n(backlog[0]?.["value"]) ?? 0, lines: n(backlog[0]?.["lines"]) ?? 0 },
+    backlog: {
+      curDate: snap.cur,
+      prevDate: snap.prev,
+      value: n(backlog.find((r) => r["d"] === dateSk(snap.cur))?.["value"]) ?? 0,
+      lines: n(backlog.find((r) => r["d"] === dateSk(snap.cur))?.["lines"]) ?? 0,
+      prevValue: snap.prev ? (n(backlog.find((r) => r["d"] === dateSk(snap.prev as string))?.["value"]) ?? 0) : null,
+    },
     otbSeries: series.map((r) => ({ quarter: s(r["q"]), otb: n(r["otb"]), billedLines: n(r["billed_lines"]) })),
   };
 }
 
-export async function loadFunnel(f: { period: string; country: string; department: string; level: string }) {
+export async function loadFunnel(f: { period: string; country: string; tier: string; architecture: string; level: string }) {
   const rows = await runQuery(
     `SELECT COUNT(*) AS quoted,
             COUNTIF(o.order_status IN ('Provisioned','Billed')) AS provisioned,
@@ -170,16 +181,16 @@ export async function loadFunnel(f: { period: string; country: string; departmen
      FROM ${T("fact_q2c_orders")} o
      JOIN ${T("dim_calendar")} c ON c.date_sk = o.quote_date_sk
      JOIN ${T("dim_country")} co ON co.country_sk = o.country_sk
+     JOIN ${T("dim_customer")} cu ON cu.customer_sk = o.customer_sk
+     JOIN ${T("dim_ea_suite")} su ON su.suite_sk = o.suite_sk
      JOIN ${T("dim_employee")} rep ON rep.employee_sk = o.sales_rep_sk
-     JOIN ${T("dim_employee")} lead ON lead.employee_sk = o.delivery_lead_sk
      WHERE ${CAL_SCOPE("c")}
        AND (@period = 'all' OR c.calendar_quarter = @period)
        AND (@country = 'all' OR co.country_code = @country)
-       AND (@dept = 'all' OR rep.department = @dept OR lead.department = @dept)
-       AND (@level = 'all'
-            OR (rep.job_level = @level AND (@dept = 'all' OR rep.department = @dept))
-            OR (lead.job_level = @level AND (@dept = 'all' OR lead.department = @dept)))`,
-    { period: f.period, country: f.country, dept: f.department, level: f.level },
+       AND (@tier = 'all' OR cu.enterprise_tier = @tier)
+       AND (@arch = 'all' OR su.architecture = @arch)
+       AND (@level = 'all' OR rep.job_level = @level)`,
+    { period: f.period, country: f.country, tier: f.tier, arch: f.architecture, level: f.level },
   );
   const r: Record<string, unknown> = rows[0] ?? {};
   return {
@@ -227,29 +238,35 @@ export async function loadOtbMovers() {
   };
 }
 
+// Record-level sync failure rate across all source channels (no ERP/CRM scope), one row per quarter and country.
 export async function loadSyncTrend(channel: string) {
   const rows = await runQuery(
     `SELECT c.calendar_quarter AS q, MIN(c.date_sk) AS k, co.country_code, co.country_name,
             COUNT(*) AS batches,
-            AVG(IF(l.sync_status = 'Success', 0, 1)) AS failure_rate
+            SUM(l.records_processed) AS processed,
+            SUM(l.records_failed) AS failed
      FROM ${T("fact_integration_sync_logs")} l
      JOIN ${T("dim_calendar")} c ON c.date_sk = l.sync_date_sk
      JOIN ${T("dim_country")} co ON co.country_sk = l.country_sk
      JOIN ${T("dim_source_channel")} ch ON ch.channel_sk = l.channel_sk
-     JOIN ${T("dim_integration_system")} src ON src.system_sk = l.source_system_sk
-     JOIN ${T("dim_integration_system")} tgt ON tgt.system_sk = l.target_system_sk
-     WHERE ${CAL_SCOPE("c")} AND ${ERP_CRM_SCOPE("src", "tgt")}
+     WHERE ${CAL_SCOPE("c")}
        AND (@channel = 'all' OR ch.channel_code = @channel)
      GROUP BY 1,3,4 ORDER BY k`,
     { channel },
   );
-  return rows.map((r) => ({
-    quarter: s(r["q"]),
-    country: s(r["country_code"]),
-    countryName: s(r["country_name"]),
-    batches: n(r["batches"]) ?? 0,
-    failureRate: n(r["failure_rate"]),
-  }));
+  return rows.map((r) => {
+    const processed = n(r["processed"]) ?? 0;
+    const failed = n(r["failed"]) ?? 0;
+    return {
+      quarter: s(r["q"]),
+      country: s(r["country_code"]),
+      countryName: s(r["country_name"]),
+      batches: n(r["batches"]) ?? 0,
+      processed,
+      failed,
+      failureRate: processed ? failed / processed : null,
+    };
+  });
 }
 
 export async function loadChannelMix(period: string) {

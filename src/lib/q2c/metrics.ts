@@ -94,3 +94,46 @@ export function sortDesc<R>(rows: R[], key: (r: R) => number | null): R[] {
 export function shortChannelName(name: string): string {
   return name.replace(/\s*\(.*\)\s*$/, "").trim();
 }
+
+/** ISO date plus `days` days (UTC). */
+export function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "2026-06-30" -> 20260630, the dim_calendar date_sk format. */
+export const dateSk = (iso: string) => Number(iso.replace(/-/g, ""));
+
+/**
+ * Snapshot dates for the unbilled backlog. A complete quarter is read at its last day;
+ * the in-progress quarter at the data cut-off, and its prior quarter at the same elapsed day.
+ */
+export function backlogSnapshotDates(cur: QuarterMeta, prev: QuarterMeta | null) {
+  const window = priorWindowDays(cur);
+  const curDate = cur.elapsedDays < cur.totalDays ? cur.lastDate : cur.end;
+  const prevDate = prev ? (window < prev.totalDays ? addDays(prev.start, window - 1) : prev.end) : null;
+  return { cur: curDate, prev: prevDate };
+}
+
+/** Record-level failure rate: failed records over processed records. */
+export function recordFailureRate(rows: { failed: number; processed: number }[]): number | null {
+  const p = rows.reduce((a, r) => a + r.processed, 0);
+  return p ? rows.reduce((a, r) => a + r.failed, 0) / p : null;
+}
+
+/**
+ * True when the highlighted country's sync failure rate rose by at least a quarter of its
+ * prior level and by more than the rest of the countries did; only then do titles say
+ * billing delay and sync failures moved together.
+ */
+export function syncRoseWithBilling(
+  hiPrior: number | null,
+  hiLast: number | null,
+  otherPrior: number | null,
+  otherLast: number | null,
+): boolean {
+  if (hiPrior == null || hiLast == null || otherPrior == null || otherLast == null) return false;
+  const rise = hiLast - hiPrior;
+  return rise > 0 && hiLast >= hiPrior * 1.25 && rise > otherLast - otherPrior;
+}

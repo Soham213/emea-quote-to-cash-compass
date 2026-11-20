@@ -17,7 +17,7 @@ export const metaQ = () =>
   queryOptions({ queryKey: ["q2c", "meta"], queryFn: () => getMeta(), staleTime: 30 * 60_000 });
 export const kpisQ = (quarter: string) =>
   queryOptions({ queryKey: ["q2c", "kpis", quarter], queryFn: () => getKpis({ data: { quarter } }), staleTime: STALE });
-export const funnelQ = (f: { period: string; country: string; department: string; level: string }) =>
+export const funnelQ = (f: { period: string; country: string; tier: string; architecture: string; level: string }) =>
   queryOptions({ queryKey: ["q2c", "funnel", f], queryFn: () => getFunnel({ data: f }), staleTime: STALE });
 export const moversQ = () =>
   queryOptions({ queryKey: ["q2c", "movers"], queryFn: () => getOtbMovers(), staleTime: STALE });
@@ -32,8 +32,9 @@ export const searchSchema = z.object({
   kq: z.string().optional(), // KPI quarter
   fp: z.string().optional(), // funnel period
   fc: z.string().optional(), // funnel country
-  fd: z.string().optional(), // funnel department
-  fl: z.string().optional(), // funnel level
+  ft: z.string().optional(), // funnel enterprise tier
+  fa: z.string().optional(), // funnel Cisco architecture
+  fl: z.string().optional(), // funnel sales rep level
   bc: z.string().optional(), // billing: sync channel
   hc: z.string().optional(), // billing: highlighted country
   cp: z.string().optional(), // channel effectiveness period
@@ -54,15 +55,13 @@ export function resolveFilters(s: DashSearch, meta: Meta, movers: Movers) {
   const kq = q.some((x) => x.quarter === s.kq)
     ? (s.kq as string)
     : (lastCompleteQuarter(q)?.quarter ?? q[q.length - 1]?.quarter ?? "");
-  const fd = meta.departments.some((d) => d.department === s.fd) ? (s.fd as string) : "all";
-  const levelPool =
-    fd === "all" ? meta.levels : (meta.departments.find((d) => d.department === fd)?.levels ?? []);
   return {
     kq,
     fp: isPeriod(q, s.fp) ? (s.fp as string) : "all",
     fc: meta.countries.some((c) => c.code === s.fc) ? (s.fc as string) : "all",
-    fd,
-    fl: levelPool.includes(s.fl ?? "") ? (s.fl as string) : "all",
+    ft: meta.tiers.includes(s.ft ?? "") ? (s.ft as string) : "all",
+    fa: meta.architectures.includes(s.fa ?? "") ? (s.fa as string) : "all",
+    fl: meta.levels.includes(s.fl ?? "") ? (s.fl as string) : "all",
     bc:
       s.bc === "all" || meta.channels.some((c) => c.code === s.bc)
         ? (s.bc as string)

@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "EMEA Enterprise Agreements Q2C Health" },
-      { name: "description", content: "Internal Quote-to-Cash health dashboard for EMEA Enterprise Agreements." },
-      { property: "og:title", content: "EMEA Enterprise Agreements Q2C Health" },
-      { property: "og:description", content: "Internal Quote-to-Cash health dashboard for EMEA Enterprise Agreements." },
+      { title: "Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health" },
+      { name: "description", content: "Internal Quote-to-Cash health dashboard for EMEA Enterprise Agreements (EA)." },
+      { property: "og:title", content: "Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health" },
+      { property: "og:description", content: "Internal Quote-to-Cash health dashboard for EMEA Enterprise Agreements (EA)." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -98,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
       },
     ],
   }),

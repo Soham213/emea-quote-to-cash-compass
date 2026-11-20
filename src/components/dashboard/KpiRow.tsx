@@ -47,19 +47,21 @@ export function KpiRow({
 
   const cards: { label: string; kind: Kind; cur: number | null; prev: number | null; better: Better; note: string }[] = [
     { label: "Net EA bookings", kind: "usd", cur: m.bookings.cur, prev: m.bookings.prev, better: "higher", note: "Net contract value, provisioned + billed lines" },
-    { label: "End-to-end Q2C cycle", kind: "days", cur: m.e2e.cur, prev: m.e2e.prev, better: "lower", note: "Quote to bill, avg days, billed lines" },
+    { label: "End-to-end Quote-to-Cash cycle", kind: "days", cur: m.e2e.cur, prev: m.e2e.prev, better: "lower", note: "Quote to bill, avg days, billed lines" },
     { label: "Pricing error rate", kind: "pct", cur: m.pricingErrorRate.cur, prev: m.pricingErrorRate.prev, better: "lower", note: "Share of quote lines flagged" },
     { label: "ERP/CRM data integrity", kind: "pct", cur: m.integrity.cur, prev: m.integrity.prev, better: "higher", note: "Avg score, syncs touching SFDC, SAP or Oracle" },
   ];
 
   const bookingsD = delta("usd", m.bookings.cur, m.bookings.prev, "higher");
+  // Backlog is a stock: a growing unbilled balance is unfavourable.
+  const backlogD = delta("usd", data.backlog.value, data.backlog.prevValue, "lower");
 
   return (
     <section id="kpis" className="scroll-mt-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill>
-            <span className={cn("h-1.5 w-1.5 rounded-full", partial ? "bg-adverse" : "bg-primary")} />
+            <span className={cn("h-1.5 w-1.5 rounded-full", partial ? "bg-chart-muted" : "bg-chart-ink")} />
             {partial ? `${data.quarter.quarter} in progress · data to ${data.quarter.lastDate}` : `${data.quarter.quarter} · complete quarter`}
           </StatusPill>
           <StatusPill>Changes {vs}</StatusPill>
@@ -88,7 +90,7 @@ export function KpiRow({
             <DeltaPill tone={hero.tone}>{hero.text}</DeltaPill>
           </div>
           <div className="mt-4 flex items-end gap-3">
-            <span className="hero-figure text-7xl text-foreground md:text-8xl">{fmtDays(m.otb.cur)}</span>
+            <span className="hero-figure text-7xl text-primary md:text-8xl">{fmtDays(m.otb.cur)}</span>
             <span className="mb-2 text-lg font-medium text-muted-foreground">days</span>
           </div>
           <div className="mt-5">
@@ -120,13 +122,13 @@ export function KpiRow({
 
         {/* Bookings */}
         <KpiCard className="lg:col-span-4" label="Net EA bookings" value={fmtUsd(m.bookings.cur)} delta={bookingsD} note={`Net contract value · provisioned + billed lines${partial ? " · partial quarter" : ""}`} />
-        {/* Backlog: point-in-time stock, no prior snapshot exists */}
+        {/* Backlog: stock as at the snapshot date, rebuilt from order and invoice dates */}
         <KpiCard
           className="lg:col-span-3"
           label="Unbilled provisioned backlog"
           value={fmtUsd(data.backlog.value)}
-          delta={null}
-          note={`${data.backlog.lines.toLocaleString("en-GB")} lines provisioned, not yet billed · as of ${quarters[quarters.length - 1]?.lastDate ?? ""} · no earlier snapshot to compare`}
+          delta={data.backlog.prevValue == null ? null : backlogD}
+          note={`${data.backlog.lines.toLocaleString("en-GB")} lines ordered, not yet invoiced · as at ${data.backlog.curDate}${data.backlog.prevDate ? ` vs ${data.backlog.prevDate}` : ""}`}
         />
         {cards.slice(1).map((c) => (
           <KpiCard

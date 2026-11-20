@@ -10,9 +10,12 @@ import { cn } from "@/lib/utils";
 interface Meta {
   quarters: QuarterMeta[];
   countries: { code: string; name: string }[];
-  departments: { department: string; role: string; levels: string[] }[];
+  tiers: string[];
+  architectures: string[];
   levels: string[];
 }
+
+type Key = "fp" | "fc" | "ft" | "fa" | "fl";
 
 export function FunnelView({
   meta,
@@ -20,19 +23,18 @@ export function FunnelView({
   set,
 }: {
   meta: Meta;
-  filters: Pick<Filters, "fp" | "fc" | "fd" | "fl">;
-  set: (patch: Partial<Record<"fp" | "fc" | "fd" | "fl", string>>) => void;
+  filters: Pick<Filters, Key>;
+  set: (patch: Partial<Record<Key, string>>) => void;
 }) {
   const fp = useDeferredValue(filters.fp);
   const fc = useDeferredValue(filters.fc);
-  const fd = useDeferredValue(filters.fd);
+  const ft = useDeferredValue(filters.ft);
+  const fa = useDeferredValue(filters.fa);
   const fl = useDeferredValue(filters.fl);
-  const busy = fp !== filters.fp || fc !== filters.fc || fd !== filters.fd || fl !== filters.fl;
-  const { data } = useSuspenseQuery(funnelQ({ period: fp, country: fc, department: fd, level: fl }));
+  const busy = fp !== filters.fp || fc !== filters.fc || ft !== filters.ft || fa !== filters.fa || fl !== filters.fl;
+  const { data } = useSuspenseQuery(funnelQ({ period: fp, country: fc, tier: ft, architecture: fa, level: fl }));
   const conv = funnelConversions(data);
 
-  const dept = meta.departments.find((d) => d.department === filters.fd);
-  const levels = dept ? dept.levels : meta.levels;
   const steps = [
     { label: "Quoted", count: data.quoted, note: `${fmtInt(data.openQuotes)} still open` },
     { label: "Provisioned", count: data.provisioned, note: `${fmtInt(data.awaitingBill)} awaiting bill` },
@@ -47,20 +49,25 @@ export function FunnelView({
 
   const scope = [
     fc === "all" ? "all countries" : meta.countries.find((c) => c.code === fc)?.name,
+    ft === "all" ? null : `${ft} tier`,
+    fa === "all" ? null : `${fa} architecture`,
+    fl === "all" ? null : `sales rep ${fl}`,
     fp === "all" ? "since April 2025" : fp,
-  ].join(", ");
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <Panel
       id="funnel"
-      eyebrow="Pipeline"
+      eyebrow="Quote-to-Cash funnel"
       busy={busy}
       title={
         data.quoted
           ? `${fmtPct(conv.quoteToBill)} of quote lines reach a bill; ${biggest.label} is the largest gap at ${fmtInt(biggest.v)} lines`
           : "No quote lines match these filters"
       }
-      subtitle="Order lines by furthest stage reached, by quote date. Cancelled lines are counted as quoted and shown separately."
+      subtitle="Enterprise Agreement (EA) order lines by furthest Quote-to-Cash stage reached, by quote date. Cancelled lines are counted as quoted and shown separately."
       actions={
         <>
           <PillSelect label="Period" value={filters.fp} options={periodOptions(meta.quarters)} onChange={(v) => set({ fp: v })} />
@@ -71,25 +78,28 @@ export function FunnelView({
             onChange={(v) => set({ fc: v })}
           />
           <PillSelect
-            label="Department"
-            value={filters.fd}
-            options={[
-              { value: "all", label: "All departments" },
-              ...meta.departments.map((d) => ({ value: d.department, label: d.department, hint: d.role })),
-            ]}
-            onChange={(v) => set({ fd: v, fl: "all" })}
+            label="Enterprise tier"
+            value={filters.ft}
+            options={[{ value: "all", label: "All tiers" }, ...meta.tiers.map((t) => ({ value: t, label: t }))]}
+            onChange={(v) => set({ ft: v })}
           />
           <PillSelect
-            label="Level"
+            label="Cisco architecture"
+            value={filters.fa}
+            options={[{ value: "all", label: "All architectures" }, ...meta.architectures.map((a) => ({ value: a, label: a }))]}
+            onChange={(v) => set({ fa: v })}
+          />
+          <PillSelect
+            label="Sales rep level"
             value={filters.fl}
-            options={[{ value: "all", label: "All levels" }, ...levels.map((l) => ({ value: l, label: l }))]}
+            options={[{ value: "all", label: "All levels" }, ...meta.levels.map((l) => ({ value: l, label: l }))]}
             onChange={(v) => set({ fl: v })}
           />
         </>
       }
       takeaway={
         data.quoted
-          ? `Across ${scope}: ${fmtInt(data.quoted)} quote lines, ${fmtPct(conv.quoteToProvision)} provisioned and ${fmtPct(conv.provisionToBill)} of those billed; ${fmtInt(data.cancelled)} (${fmtPct(conv.cancelShare)}) were cancelled. Each line has one Enterprise Sales rep and one Delivery lead, so department sets whose level the level filter uses.`
+          ? `Across ${scope}: ${fmtInt(data.quoted)} quote lines, ${fmtPct(conv.quoteToProvision)} provisioned and ${fmtPct(conv.provisionToBill)} of those billed; ${fmtInt(data.cancelled)} (${fmtPct(conv.cancelShare)}) were cancelled. Tier comes from the customer, architecture from the EA suite, and level from the Enterprise Sales rep on the line.`
           : "Widen the filters to see the funnel."
       }
     >
@@ -104,11 +114,11 @@ export function FunnelView({
                 </div>
                 <div className="relative h-11 flex-1 overflow-hidden rounded-xl bg-neutral-soft/70">
                   <div
-                    className={cn("h-full rounded-xl", i === 2 ? "bg-primary" : i === 1 ? "bg-chart-2" : "bg-chart-muted")}
+                    className={cn("h-full rounded-xl", i === 2 ? "bg-chart-ink" : i === 1 ? "bg-chart-2" : "bg-chart-muted")}
                     style={{ width: `${data.quoted ? (s.count / data.quoted) * 100 : 0}%` }}
                   />
                   <div className="absolute inset-0 flex items-center px-4">
-                    <span className={cn("tnum text-sm font-semibold", i === 2 ? "text-primary-foreground" : "text-foreground")}>
+                    <span className={cn("tnum text-sm font-semibold", i === 0 ? "text-foreground" : "text-background")}>
                       {fmtInt(s.count)} lines
                     </span>
                   </div>

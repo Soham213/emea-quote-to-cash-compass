@@ -22,7 +22,7 @@ export const getKpis = createServerFn({ method: "GET" })
 
 export const getFunnel = createServerFn({ method: "GET" })
   .inputValidator((d) =>
-    z.object({ period, country: code, department: label, level: label }).parse(d),
+    z.object({ period, country: code, tier: label, architecture: label, level: label }).parse(d),
   )
   .handler(({ data }) => loadFunnel(data));
 

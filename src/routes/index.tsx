@@ -29,7 +29,7 @@ export const Route = createFileRoute("/")({
     const f = resolveFilters(deps, meta, movers);
     const tasks = [
       qc.ensureQueryData(kpisQ(f.kq)),
-      qc.ensureQueryData(funnelQ({ period: f.fp, country: f.fc, department: f.fd, level: f.fl })),
+      qc.ensureQueryData(funnelQ({ period: f.fp, country: f.fc, tier: f.ft, architecture: f.fa, level: f.fl })),
       qc.ensureQueryData(syncQ(f.bc)),
       qc.ensureQueryData(mixQ(f.cp)),
       qc.ensureQueryData(readinessQ(f.rp)),
@@ -40,13 +40,13 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "EMEA Enterprise Agreements Q2C Health" },
+      { title: "Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health" },
       {
         name: "description",
-        content: "Quote-to-Cash health for EMEA Enterprise Agreements: bookings, backlog, order-to-bill cycle time, pricing errors, sync integrity and compliance.",
+        content: "Quote-to-Cash health for EMEA Enterprise Agreements (EA): bookings, unbilled backlog, order-to-bill cycle time, pricing errors, sync integrity and licensing compliance.",
       },
-      { property: "og:title", content: "EMEA Enterprise Agreements Q2C Health" },
-      { property: "og:description", content: "Is EMEA Quote-to-Cash running cleanly? Cycle times, billing, integration and compliance in one view." },
+      { property: "og:title", content: "Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health" },
+      { property: "og:description", content: "Is EMEA Quote-to-Cash running cleanly? Cycle times, billing, integration and licensing compliance for sales, finance, and delivery teams." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -91,8 +91,8 @@ function Dashboard() {
       <main className="flex min-w-0 flex-1 flex-col gap-5">
         <header className="flex flex-wrap items-end justify-between gap-3 px-1 pt-2">
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Enterprise Agreements · Quote-to-Cash analytics</p>
-            <h1 className="text-2xl font-semibold text-foreground md:text-[1.75rem]">EMEA Enterprise Agreements Q2C Health</h1>
+            <p className="text-xs font-medium text-muted-foreground">Enterprise Agreements (EA) · for sales, finance, and delivery teams</p>
+            <h1 className="text-2xl font-semibold text-foreground md:text-[1.75rem]">Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health</h1>
           </div>
           <p className="text-[11px] text-muted-foreground">
             10 countries · 7 source channels · data to {cutoff} (Q3 2026 in progress)
@@ -114,8 +114,14 @@ function Dashboard() {
         <Suspense fallback={<PanelSkeleton />}>
           <ReadinessView quarters={meta.quarters} period={f.rp} onPeriod={(rp) => set({ rp })} />
         </Suspense>
-        <footer className="px-1 pb-4 text-[11px] text-muted-foreground">
-          Every figure is computed live from the BigQuery tables. Order metrics are dated by quote date, syncs by sync date, escalations by created date and audits by snapshot date.
+        <footer className="flex flex-col gap-1 px-1 pb-4 text-[11px] leading-relaxed text-muted-foreground">
+          <p>
+            Every figure is computed live from the BigQuery tables. Order metrics are dated by quote date, unbilled backlog by order and invoice date, syncs by sync date, escalations by created date and Cisco Commerce Workspace Reporting (CCWR) audits by snapshot date.
+          </p>
+          <p>100% synthetic dataset generated for portfolio demonstration — no real company figures.</p>
+          <p>
+            Synthetic data generated for a portfolio exercise, modelled on the Zensar Technologies Business Analyst, Enterprise Agreements (EA) job description. Not Zensar or Cisco data. No affiliation or endorsement implied.
+          </p>
         </footer>
       </main>
     </div>
