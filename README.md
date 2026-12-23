@@ -1,5 +1,7 @@
 # Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health
+**[Live Interactive Dashboard](https://emea-quote-to-cash-compass.lovable.app)** · **[Data Model](DATA_MODEL.md)** · **[Hidden Finding Note](FINDING_NOTE.md)** · **[Synthetic Data Generator](generate.py)**
 
+> *100% synthetic dataset (~150K rows) modelled on a Zensar Technologies Limited Business Analyst (Enterprise Agreements) job description. Not Zensar or Cisco data; no affiliation or endorsement implied.*
 > **Disclaimer:** 100% synthetic dataset — no real Zensar Technologies or Cisco figures. Built for portfolio demonstration.
 
 An interactive Quote-to-Cash (Q2C) health dashboard for **EMEA Enterprise Agreements (EA)**, designed for Enterprise Sales, Finance & Billing Operations, Cisco Delivery & Fulfillment, EA Commercial & Licensing, IT Systems & Integration, and Compliance & Audit Assurance teams.
