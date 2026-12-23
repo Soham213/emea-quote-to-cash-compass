@@ -1,6 +1,14 @@
 import { useDeferredValue, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { mixQ, periodOptions } from "@/lib/q2c/query-options";
 import { sortDesc, type QuarterMeta } from "@/lib/q2c/metrics";
 import { fmtInt, fmtPct } from "@/lib/q2c/format";
@@ -54,19 +62,26 @@ export function ChannelView({
             ]}
             onChange={(v) => setSortBy(v as "pricing" | "rework")}
           />
-          <PillSelect label="Period" value={period} options={periodOptions(quarters)} onChange={onPeriod} />
+          <PillSelect
+            label="Period"
+            value={period}
+            options={periodOptions(quarters)}
+            onChange={onPeriod}
+          />
         </>
       }
       takeaway={
         top
           ? `${top.channelName} carries ${fmtInt(top.lines)} lines (${fmtPct(top.lines / total)} of volume)${top.lines / total >= 0.05 ? ", so its rate is not a small-sample effect" : ", so read its rate with care"}${
-              smallest && smallest.channel !== top.channel ? `; the smallest channel, ${smallest.channelName}, has ${fmtInt(smallest.lines)} lines` : ""
+              smallest && smallest.channel !== top.channel
+                ? `; the smallest channel, ${smallest.channelName}, has ${fmtInt(smallest.lines)} lines`
+                : ""
             }. Rates use all quote lines in the period, including cancelled ones.`
           : undefined
       }
     >
       <div className="mb-2 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
-        <Swatch c="bg-primary" l="Pricing error rate" />
+        <Swatch c="bg-chart-ink" l="Pricing error rate" />
         <Swatch c="bg-chart-2" l="Rework rate" />
         <Swatch c="bg-chart-faint" l="Order lines (right axis)" />
       </div>
@@ -87,7 +102,12 @@ export function ChannelView({
             tickLine={false}
             axisLine={false}
             width={48}
-            label={{ value: "Share of quote lines", angle: -90, position: "insideLeft", style: { textAnchor: "middle" } }}
+            label={{
+              value: "Share of quote lines",
+              angle: -90,
+              position: "insideLeft",
+              style: { textAnchor: "middle" },
+            }}
           />
           <YAxis
             yAxisId="vol"
@@ -96,10 +116,15 @@ export function ChannelView({
             tickLine={false}
             axisLine={false}
             width={52}
-            label={{ value: "Order lines", angle: 90, position: "insideRight", style: { textAnchor: "middle" } }}
+            label={{
+              value: "Order lines",
+              angle: 90,
+              position: "insideRight",
+              style: { textAnchor: "middle" },
+            }}
           />
           <Tooltip
-            cursor={{ fill: "var(--primary-soft)", opacity: 0.4 }}
+            cursor={{ fill: "var(--neutral-soft)", opacity: 0.4 }}
             content={({ payload }) => {
               const p = payload?.[0]?.payload as (typeof rows)[number] | undefined;
               if (!p) return null;
@@ -113,9 +138,27 @@ export function ChannelView({
               );
             }}
           />
-          <Bar yAxisId="vol" dataKey="lines" fill="var(--chart-faint)" radius={[6, 6, 0, 0]} barSize={46} />
-          <Bar yAxisId="rate" dataKey="pricingErrorRate" fill="var(--primary)" radius={[4, 4, 0, 0]} barSize={14} />
-          <Bar yAxisId="rate" dataKey="reworkRate" fill="var(--chart-2)" radius={[4, 4, 0, 0]} barSize={14} />
+          <Bar
+            yAxisId="vol"
+            dataKey="lines"
+            fill="var(--chart-faint)"
+            radius={[6, 6, 0, 0]}
+            barSize={46}
+          />
+          <Bar
+            yAxisId="rate"
+            dataKey="pricingErrorRate"
+            fill="var(--chart-ink)"
+            radius={[4, 4, 0, 0]}
+            barSize={14}
+          />
+          <Bar
+            yAxisId="rate"
+            dataKey="reworkRate"
+            fill="var(--chart-2)"
+            radius={[4, 4, 0, 0]}
+            barSize={14}
+          />
         </ComposedChart>
       </ResponsiveContainer>
     </Panel>

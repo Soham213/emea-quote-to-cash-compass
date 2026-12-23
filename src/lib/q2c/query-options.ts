@@ -16,17 +16,43 @@ const STALE = 5 * 60_000;
 export const metaQ = () =>
   queryOptions({ queryKey: ["q2c", "meta"], queryFn: () => getMeta(), staleTime: 30 * 60_000 });
 export const kpisQ = (quarter: string) =>
-  queryOptions({ queryKey: ["q2c", "kpis", quarter], queryFn: () => getKpis({ data: { quarter } }), staleTime: STALE });
-export const funnelQ = (f: { period: string; country: string; tier: string; architecture: string; level: string }) =>
-  queryOptions({ queryKey: ["q2c", "funnel", f], queryFn: () => getFunnel({ data: f }), staleTime: STALE });
+  queryOptions({
+    queryKey: ["q2c", "kpis", quarter],
+    queryFn: () => getKpis({ data: { quarter } }),
+    staleTime: STALE,
+  });
+export const funnelQ = (f: {
+  period: string;
+  country: string;
+  tier: string;
+  architecture: string;
+  level: string;
+}) =>
+  queryOptions({
+    queryKey: ["q2c", "funnel", f],
+    queryFn: () => getFunnel({ data: f }),
+    staleTime: STALE,
+  });
 export const moversQ = () =>
   queryOptions({ queryKey: ["q2c", "movers"], queryFn: () => getOtbMovers(), staleTime: STALE });
 export const syncQ = (channel: string) =>
-  queryOptions({ queryKey: ["q2c", "sync", channel], queryFn: () => getSyncTrend({ data: { channel } }), staleTime: STALE });
+  queryOptions({
+    queryKey: ["q2c", "sync", channel],
+    queryFn: () => getSyncTrend({ data: { channel } }),
+    staleTime: STALE,
+  });
 export const mixQ = (period: string) =>
-  queryOptions({ queryKey: ["q2c", "mix", period], queryFn: () => getChannelMix({ data: { period } }), staleTime: STALE });
+  queryOptions({
+    queryKey: ["q2c", "mix", period],
+    queryFn: () => getChannelMix({ data: { period } }),
+    staleTime: STALE,
+  });
 export const readinessQ = (period: string) =>
-  queryOptions({ queryKey: ["q2c", "readiness", period], queryFn: () => getReadiness({ data: { period } }), staleTime: STALE });
+  queryOptions({
+    queryKey: ["q2c", "readiness", period],
+    queryFn: () => getReadiness({ data: { period } }),
+    staleTime: STALE,
+  });
 
 export const searchSchema = z.object({
   kq: z.string().optional(), // KPI quarter

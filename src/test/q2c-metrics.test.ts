@@ -11,7 +11,13 @@ import {
 } from "@/lib/q2c/metrics";
 
 const q = (quarter: string, elapsed: number, total: number, isCurrent = false): QuarterMeta => ({
-  quarter, start: "", end: "", isCurrent, elapsedDays: elapsed, totalDays: total, lastDate: "",
+  quarter,
+  start: "",
+  end: "",
+  isCurrent,
+  elapsedDays: elapsed,
+  totalDays: total,
+  lastDate: "",
 });
 const quarters = [q("Q1 2026", 90, 90), q("Q2 2026", 91, 91), q("Q3 2026", 74, 92, true)];
 
@@ -33,7 +39,12 @@ describe("Q2C metric rules", () => {
   });
 
   it("funnel conversions use quoted -> provisioned -> billed", () => {
-    const c = funnelConversions({ quoted: 52000, provisioned: 49667, billed: 49102, cancelled: 1629 });
+    const c = funnelConversions({
+      quoted: 52000,
+      provisioned: 49667,
+      billed: 49102,
+      cancelled: 1629,
+    });
     expect(c.quoteToProvision).toBeCloseTo(49667 / 52000);
     expect(c.provisionToBill).toBeCloseTo(49102 / 49667);
     expect(c.cancelShare).toBeCloseTo(1629 / 52000);

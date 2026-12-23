@@ -82,9 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health" },
-      { name: "description", content: "Internal Quote-to-Cash health dashboard for EMEA Enterprise Agreements (EA)." },
-      { property: "og:title", content: "Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health" },
-      { property: "og:description", content: "Internal Quote-to-Cash health dashboard for EMEA Enterprise Agreements (EA)." },
+      {
+        name: "description",
+        content: "Internal Quote-to-Cash health dashboard for EMEA Enterprise Agreements (EA).",
+      },
+      {
+        property: "og:title",
+        content: "Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health",
+      },
+      {
+        property: "og:description",
+        content: "Internal Quote-to-Cash health dashboard for EMEA Enterprise Agreements (EA).",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

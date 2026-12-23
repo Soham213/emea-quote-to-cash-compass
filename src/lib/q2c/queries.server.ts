@@ -45,8 +45,12 @@ export async function loadQuarters(): Promise<QuarterMeta[]> {
 export async function loadMeta() {
   const [quarters, countries, channels, tiers, architectures, levels] = await Promise.all([
     loadQuarters(),
-    runQuery(`SELECT country_code, country_name, sub_region FROM ${T("dim_country")} ORDER BY country_name`),
-    runQuery(`SELECT channel_code, channel_name, channel_category FROM ${T("dim_source_channel")} ORDER BY channel_sk`),
+    runQuery(
+      `SELECT country_code, country_name, sub_region FROM ${T("dim_country")} ORDER BY country_name`,
+    ),
+    runQuery(
+      `SELECT channel_code, channel_name, channel_category FROM ${T("dim_source_channel")} ORDER BY channel_sk`,
+    ),
     runQuery(`
       SELECT cu.enterprise_tier AS v, COUNT(*) AS lines
       FROM ${T("fact_q2c_orders")} o JOIN ${T("dim_customer")} cu ON cu.customer_sk = o.customer_sk
@@ -64,7 +68,11 @@ export async function loadMeta() {
   return {
     source: `${BQ.dataProject}.${BQ.dataset}`,
     quarters,
-    countries: countries.map((r) => ({ code: s(r["country_code"]), name: s(r["country_name"]), subRegion: s(r["sub_region"]) })),
+    countries: countries.map((r) => ({
+      code: s(r["country_code"]),
+      name: s(r["country_name"]),
+      subRegion: s(r["sub_region"]),
+    })),
     channels: channels.map((r) => ({
       code: s(r["channel_code"]),
       name: shortChannelName(s(r["channel_name"])),
@@ -164,13 +172,25 @@ export async function loadKpis(quarter: string) {
       prevDate: snap.prev,
       value: n(backlog.find((r) => r["d"] === dateSk(snap.cur))?.["value"]) ?? 0,
       lines: n(backlog.find((r) => r["d"] === dateSk(snap.cur))?.["lines"]) ?? 0,
-      prevValue: snap.prev ? (n(backlog.find((r) => r["d"] === dateSk(snap.prev as string))?.["value"]) ?? 0) : null,
+      prevValue: snap.prev
+        ? (n(backlog.find((r) => r["d"] === dateSk(snap.prev as string))?.["value"]) ?? 0)
+        : null,
     },
-    otbSeries: series.map((r) => ({ quarter: s(r["q"]), otb: n(r["otb"]), billedLines: n(r["billed_lines"]) })),
+    otbSeries: series.map((r) => ({
+      quarter: s(r["q"]),
+      otb: n(r["otb"]),
+      billedLines: n(r["billed_lines"]),
+    })),
   };
 }
 
-export async function loadFunnel(f: { period: string; country: string; tier: string; architecture: string; level: string }) {
+export async function loadFunnel(f: {
+  period: string;
+  country: string;
+  tier: string;
+  architecture: string;
+  level: string;
+}) {
   const rows = await runQuery(
     `SELECT COUNT(*) AS quoted,
             COUNTIF(o.order_status IN ('Provisioned','Billed')) AS provisioned,

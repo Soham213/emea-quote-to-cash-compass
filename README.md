@@ -1,34 +1,46 @@
-# Emea Quote To Cash Compass
+# Zensar · Enterprise Agreements · EMEA Quote-to-Cash Health
 
-Build an internal analytics dashboard called **EMEA Enterprise Agreements Q2C Health** for an Enterprise Agreements & Quote-to-Cash analytics team.
+> **Disclaimer:** 100% synthetic dataset — no real Zensar Technologies or Cisco figures. Built for portfolio demonstration.
 
-**Audience:** Enterprise Sales, Finance & Billing Operations, Cisco Delivery & Fulfillment, EA Commercial & Licensing, plus IT Systems & Integration and Compliance & Audit Assurance. Senior leaders read the top row and nothing else, so it must answer *"is our Quote-to-Cash running cleanly"* in one screen without scrolling.
+An interactive Quote-to-Cash (Q2C) health dashboard for **EMEA Enterprise Agreements (EA)**, designed for Enterprise Sales, Finance & Billing Operations, Cisco Delivery & Fulfillment, EA Commercial & Licensing, IT Systems & Integration, and Compliance & Audit Assurance teams.
 
-**Data** is in BigQuery via the connected BigQuery connection, project `analytics-automation-academy`, dataset `emea_ea_q2c` (location EU). **Tables:** `dim_calendar`, `dim_country`, `dim_customer`, `dim_ea_suite`, `dim_source_channel`, `dim_employee`, `dim_integration_system`, `fact_q2c_orders`, `fact_ea_compliance_audits`, `fact_integration_sync_logs`, `fact_escalations_uat`. Join facts to dimensions on their surrogate keys (`country_sk`, `channel_sk`, `customer_sk`, `suite_sk`, `system_sk`, `employee_sk`) and to `dim_calendar` on `quote_date_sk`, `snapshot_date_sk`, `sync_date_sk`, and `created_date_sk`. Exclude anything before 1 April 2025; note that the current quarter (Q3 2026, cut-off 12 September 2026) is still in progress.
+## Dashboard Views
 
-**Five views, in this order**:
+1. **Q2C health (Header KPI row):** Order-to-bill cycle time (hero metric with quarterly series), Net EA bookings, unbilled provisioned backlog (rebuilt as point-in-time stock), end-to-end Q2C cycle time, pricing error rate, and ERP/CRM data integrity score (`SFDC`, `SAP`, `ORACLE`). Partial-quarter deltas compare against the same elapsed days of the prior quarter.
+2. **Quote-to-Cash funnel:** Quoted → Provisioned → Billed (with Cancelled shown separately), line counts, step conversion rates, and pill filters for period, country, enterprise tier, Cisco architecture, and sales rep level.
+3. **Billing & integration health:** Side-by-side comparison of order-to-bill worst movers (country × source channel, latest 2 quarters vs prior 2 quarters) and record-level integration sync failure rate (`failed ÷ processed`) across all 7 source channels. Clicking a bar follows that country and channel on the sync trend.
+4. **Source channels:** Pricing error rate and rework rate by source channel with order line volume on the secondary axis.
+5. **Escalations & compliance:** Escalations resolved within SLA (`1 − AVG(sla_breached_flag)`) and CCWR licensing compliance rate by country against a 95% target line.
 
-1. **Header KPI row.** Net EA Bookings (USD), Unbilled Provisioned Backlog (USD), Order-to-Bill Cycle Time (days), End-to-End Q2C Cycle Time (days), Pricing Error Rate (%), and ERP/CRM Data Integrity Score (%). Each with the change against the prior quarter. **Order-to-Bill Cycle Time** is the hero number.
+## Live BigQuery Data Source
 
+All dashboard metrics are queried live through the server-side BigQuery connector (`src/lib/q2c/bq.server.ts` and `src/lib/q2c/queries.server.ts`):
 
-2. **Quote-to-Cash funnel.** Quoted, Provisioned, Billed (with Cancelled shown separately). Show both the order line count and the conversion rate between steps. Filterable by country, department, and level.
+- **Project & dataset:** `project-1869f19e-35ce-478b-96f.DA_with_AI`
+- **Location:** `asia-south1`
+- **Window:** 1 April 2025 – 30 September 2026 (`Q3 2026` in progress, cut-off **12 September 2026**)
 
+## Repository Guide
 
-3. **Billing & integration health.** The most important view. A grouped bar (or matrix) of average Order-to-Bill cycle time by country and source channel for the last two quarters against the prior two, sorted by change so the worst mover is first. Next to it, a line of ERP/CRM sync failure rate by quarter, one series per country (filterable by source channel). These two must sit side by side, because the story is the relationship between them.
+- [`DATA_MODEL.md`](./DATA_MODEL.md) — 11-table star schema (7 dimensions, 4 facts, 150,449 rows), grain definitions, job-ad traceability matrix, and KPIs grouped by stakeholder team.
+- [`FINDING_NOTE.md`](./FINDING_NOTE.md) — Standalone analysis note documenting the buried country × channel finding, kept strictly separate from the dashboard so the UI shows the slice and numbers rather than spoiling the conclusion.
+- [`generate.py`](./generate.py) — Reproducible standard-library Python generator (seed `42`) that writes all 11 synthetic CSV tables into `data/`.
+- `data/` — Local CSV output produced by running `python generate.py` (the live deployed app reads directly from BigQuery `DA_with_AI`).
 
+## Local Development
 
-4. **Source channel effectiveness.** Pricing error rate and rework rate by source channel, sorted descending, with order volume as a secondary bar so a high rate on tiny volume is visible.
+```sh
+# 1. Regenerate the 11 synthetic CSV tables into data/
+python generate.py
 
+# 2. Install dependencies & run the app locally
+npm install
+npm run dev
 
-5. **Escalation & compliance readiness.** Share of escalations resolved within SLA (`1 - AVG(sla_breached_flag)`) by country, alongside CCWR licensing compliance rate, with a target line at 95 percent.
-
-
-
-**Design:** follow the attached reference for layout, hierarchy and surface. Left sidebar with grouped navigation, one headline KPI in large type with small supporting metrics beside it, filters as rounded pills, callout pills for deltas. Match its surface too: a soft light gradient page background, every card and the sidebar as frosted glass panels (semi-transparent white, backdrop blur, 1px translucent border, 16 to 20px radius, soft diffuse shadow). Keep it light and airy, text high contrast, one accent colour, tabular figures on every number. Do not copy the reference's colours, product name or content. Charts get axis labels and a plain-language title that states the finding, not the metric name. Every view has a one-line takeaway underneath in smaller muted text.
-
-Every number must be reproducible from the tables. Do not invent categories or fill gaps with placeholder data. If a metric cannot be computed from the schema, leave it out and tell me.
-
-This project was built with [Lovable](https://lovable.dev).
+# 3. Run unit tests & production build
+npm test
+npm run build
+```
 
 ## Build with Lovable
 
@@ -36,15 +48,4 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+- **Full ownership**: push to `main` on GitHub and changes sync back into Lovable.

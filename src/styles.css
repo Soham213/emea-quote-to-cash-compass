@@ -9,8 +9,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Sora", "Manrope", ui-sans-serif, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -44,6 +44,7 @@
   --color-chart-ink: var(--chart-ink);
   --color-chart-muted: var(--chart-muted);
   --color-chart-faint: var(--chart-faint);
+  --color-chart-faint-line: var(--chart-faint-line);
   --color-glass: var(--glass);
   --color-glass-strong: var(--glass-strong);
   --color-glass-border: var(--glass-border);
@@ -76,29 +77,30 @@
   --card-foreground: var(--foreground);
   --popover: oklch(0.995 0.003 215);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.5 0.1 192);
-  --primary-foreground: oklch(0.99 0.005 192);
-  --primary-soft: oklch(0.93 0.04 190);
+  --primary: #0033A0;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #E8EDF7;
   --secondary: oklch(0.95 0.008 230);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.95 0.008 230);
   --muted-foreground: oklch(0.47 0.02 245);
   --accent: oklch(0.94 0.03 190);
   --accent-foreground: oklch(0.32 0.07 195);
-  --destructive: oklch(0.56 0.18 28);
+  --destructive: #C2412D;
   --destructive-foreground: oklch(0.99 0 0);
 
   /* Delta semantics (status, not brand colour). */
-  --adverse: oklch(0.52 0.16 30);
-  --adverse-soft: oklch(0.94 0.035 35);
-  --favourable: oklch(0.45 0.09 192);
-  --favourable-soft: oklch(0.93 0.04 190);
+  --adverse: #C2412D;
+  --adverse-soft: #FBECE9;
+  --favourable: #2E3440;
+  --favourable-soft: #EAECEF;
   --neutral-soft: oklch(0.93 0.008 240);
 
   /* Chart neutrals. */
-  --chart-ink: oklch(0.32 0.02 245);
-  --chart-muted: oklch(0.74 0.018 240);
-  --chart-faint: oklch(0.86 0.012 240);
+  --chart-ink: #1F2937;
+  --chart-muted: #9CA3AF;
+  --chart-faint: #E5E7EB;
+  --chart-faint-line: #CBD5E1;
 
   /* Frosted glass surface. */
   --glass: oklch(1 0 0 / 0.56);
@@ -107,16 +109,16 @@
   --shadow-glass: 0 1px 1px oklch(0.4 0.03 240 / 0.04), 0 12px 40px -12px oklch(0.4 0.05 230 / 0.18);
   --shadow-pill: 0 1px 2px oklch(0.4 0.03 240 / 0.08);
   --gradient-page:
-    radial-gradient(60rem 40rem at 8% -10%, oklch(0.93 0.05 190 / 0.9), transparent 60%),
-    radial-gradient(50rem 36rem at 100% 0%, oklch(0.95 0.035 70 / 0.85), transparent 60%),
-    radial-gradient(60rem 50rem at 70% 110%, oklch(0.93 0.035 240 / 0.9), transparent 60%),
-    linear-gradient(160deg, oklch(0.975 0.01 210), oklch(0.965 0.012 230));
+    radial-gradient(60rem 40rem at 8% -10%, oklch(0.935 0.008 245 / 0.9), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, oklch(0.95 0.006 250 / 0.85), transparent 60%),
+    radial-gradient(60rem 50rem at 70% 110%, oklch(0.93 0.01 240 / 0.9), transparent 60%),
+    linear-gradient(160deg, oklch(0.975 0.005 240), oklch(0.96 0.008 245));
 
   --border: oklch(0.88 0.012 240 / 0.8);
   --input: oklch(0.88 0.012 240);
-  --ring: oklch(0.6 0.09 192);
+  --ring: #0033A0;
   --chart-1: var(--primary);
-  --chart-2: oklch(0.72 0.07 192);
+  --chart-2: #525B68;
   --chart-3: var(--chart-muted);
   --chart-4: var(--chart-ink);
   --chart-5: var(--chart-faint);

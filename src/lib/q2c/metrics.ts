@@ -112,7 +112,11 @@ export const dateSk = (iso: string) => Number(iso.replace(/-/g, ""));
 export function backlogSnapshotDates(cur: QuarterMeta, prev: QuarterMeta | null) {
   const window = priorWindowDays(cur);
   const curDate = cur.elapsedDays < cur.totalDays ? cur.lastDate : cur.end;
-  const prevDate = prev ? (window < prev.totalDays ? addDays(prev.start, window - 1) : prev.end) : null;
+  const prevDate = prev
+    ? window < prev.totalDays
+      ? addDays(prev.start, window - 1)
+      : prev.end
+    : null;
   return { cur: curDate, prev: prevDate };
 }
 

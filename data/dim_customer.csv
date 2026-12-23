@@ -1,0 +1,451 @@
+customer_sk,enterprise_tier
+1,Commercial
+2,Global Strategic
+3,Enterprise
+4,Enterprise
+5,Commercial
+6,Commercial
+7,Public Sector
+8,Global Strategic
+9,Enterprise
+10,Global Strategic
+11,Enterprise
+12,Commercial
+13,Global Strategic
+14,Enterprise
+15,Commercial
+16,Commercial
+17,Enterprise
+18,Commercial
+19,Commercial
+20,Global Strategic
+21,Commercial
+22,Commercial
+23,Enterprise
+24,Enterprise
+25,Public Sector
+26,Enterprise
+27,Global Strategic
+28,Global Strategic
+29,Commercial
+30,Commercial
+31,Commercial
+32,Commercial
+33,Commercial
+34,Public Sector
+35,Enterprise
+36,Commercial
+37,Commercial
+38,Commercial
+39,Public Sector
+40,Commercial
+41,Commercial
+42,Global Strategic
+43,Enterprise
+44,Enterprise
+45,Global Strategic
+46,Enterprise
+47,Global Strategic
+48,Enterprise
+49,Commercial
+50,Enterprise
+51,Enterprise
+52,Enterprise
+53,Enterprise
+54,Public Sector
+55,Commercial
+56,Commercial
+57,Enterprise
+58,Commercial
+59,Enterprise
+60,Enterprise
+61,Public Sector
+62,Commercial
+63,Commercial
+64,Commercial
+65,Commercial
+66,Commercial
+67,Enterprise
+68,Global Strategic
+69,Enterprise
+70,Enterprise
+71,Enterprise
+72,Public Sector
+73,Public Sector
+74,Enterprise
+75,Commercial
+76,Enterprise
+77,Public Sector
+78,Enterprise
+79,Enterprise
+80,Enterprise
+81,Commercial
+82,Enterprise
+83,Commercial
+84,Public Sector
+85,Enterprise
+86,Enterprise
+87,Public Sector
+88,Commercial
+89,Global Strategic
+90,Global Strategic
+91,Global Strategic
+92,Commercial
+93,Commercial
+94,Enterprise
+95,Global Strategic
+96,Enterprise
+97,Public Sector
+98,Commercial
+99,Public Sector
+100,Public Sector
+101,Global Strategic
+102,Commercial
+103,Commercial
+104,Commercial
+105,Enterprise
+106,Commercial
+107,Global Strategic
+108,Enterprise
+109,Enterprise
+110,Public Sector
+111,Public Sector
+112,Enterprise
+113,Commercial
+114,Enterprise
+115,Public Sector
+116,Public Sector
+117,Enterprise
+118,Commercial
+119,Commercial
+120,Enterprise
+121,Commercial
+122,Commercial
+123,Commercial
+124,Commercial
+125,Global Strategic
+126,Enterprise
+127,Global Strategic
+128,Public Sector
+129,Public Sector
+130,Commercial
+131,Enterprise
+132,Global Strategic
+133,Public Sector
+134,Public Sector
+135,Global Strategic
+136,Commercial
+137,Global Strategic
+138,Commercial
+139,Commercial
+140,Enterprise
+141,Enterprise
+142,Commercial
+143,Enterprise
+144,Public Sector
+145,Enterprise
+146,Enterprise
+147,Commercial
+148,Commercial
+149,Enterprise
+150,Enterprise
+151,Public Sector
+152,Commercial
+153,Enterprise
+154,Commercial
+155,Enterprise
+156,Enterprise
+157,Enterprise
+158,Commercial
+159,Enterprise
+160,Enterprise
+161,Global Strategic
+162,Commercial
+163,Enterprise
+164,Public Sector
+165,Public Sector
+166,Global Strategic
+167,Enterprise
+168,Commercial
+169,Enterprise
+170,Enterprise
+171,Public Sector
+172,Commercial
+173,Enterprise
+174,Commercial
+175,Commercial
+176,Enterprise
+177,Global Strategic
+178,Enterprise
+179,Enterprise
+180,Enterprise
+181,Commercial
+182,Commercial
+183,Public Sector
+184,Global Strategic
+185,Enterprise
+186,Enterprise
+187,Public Sector
+188,Enterprise
+189,Enterprise
+190,Enterprise
+191,Enterprise
+192,Enterprise
+193,Enterprise
+194,Public Sector
+195,Enterprise
+196,Public Sector
+197,Commercial
+198,Global Strategic
+199,Public Sector
+200,Commercial
+201,Public Sector
+202,Public Sector
+203,Commercial
+204,Enterprise
+205,Commercial
+206,Enterprise
+207,Enterprise
+208,Global Strategic
+209,Enterprise
+210,Public Sector
+211,Enterprise
+212,Commercial
+213,Enterprise
+214,Enterprise
+215,Public Sector
+216,Public Sector
+217,Commercial
+218,Commercial
+219,Enterprise
+220,Enterprise
+221,Public Sector
+222,Commercial
+223,Commercial
+224,Commercial
+225,Global Strategic
+226,Commercial
+227,Commercial
+228,Public Sector
+229,Enterprise
+230,Public Sector
+231,Global Strategic
+232,Enterprise
+233,Commercial
+234,Commercial
+235,Enterprise
+236,Global Strategic
+237,Public Sector
+238,Enterprise
+239,Commercial
+240,Commercial
+241,Enterprise
+242,Commercial
+243,Commercial
+244,Public Sector
+245,Enterprise
+246,Commercial
+247,Enterprise
+248,Enterprise
+249,Commercial
+250,Enterprise
+251,Enterprise
+252,Commercial
+253,Global Strategic
+254,Enterprise
+255,Public Sector
+256,Public Sector
+257,Global Strategic
+258,Enterprise
+259,Enterprise
+260,Public Sector
+261,Public Sector
+262,Public Sector
+263,Enterprise
+264,Enterprise
+265,Commercial
+266,Commercial
+267,Commercial
+268,Public Sector
+269,Commercial
+270,Global Strategic
+271,Commercial
+272,Enterprise
+273,Commercial
+274,Public Sector
+275,Enterprise
+276,Global Strategic
+277,Global Strategic
+278,Commercial
+279,Enterprise
+280,Commercial
+281,Commercial
+282,Enterprise
+283,Commercial
+284,Enterprise
+285,Commercial
+286,Public Sector
+287,Commercial
+288,Global Strategic
+289,Enterprise
+290,Enterprise
+291,Global Strategic
+292,Commercial
+293,Commercial
+294,Enterprise
+295,Commercial
+296,Commercial
+297,Enterprise
+298,Global Strategic
+299,Global Strategic
+300,Public Sector
+301,Public Sector
+302,Commercial
+303,Commercial
+304,Commercial
+305,Enterprise
+306,Enterprise
+307,Enterprise
+308,Public Sector
+309,Commercial
+310,Public Sector
+311,Public Sector
+312,Enterprise
+313,Enterprise
+314,Global Strategic
+315,Commercial
+316,Public Sector
+317,Enterprise
+318,Commercial
+319,Enterprise
+320,Public Sector
+321,Public Sector
+322,Public Sector
+323,Commercial
+324,Public Sector
+325,Global Strategic
+326,Commercial
+327,Enterprise
+328,Public Sector
+329,Commercial
+330,Public Sector
+331,Commercial
+332,Enterprise
+333,Commercial
+334,Global Strategic
+335,Public Sector
+336,Public Sector
+337,Enterprise
+338,Commercial
+339,Enterprise
+340,Enterprise
+341,Commercial
+342,Enterprise
+343,Global Strategic
+344,Enterprise
+345,Enterprise
+346,Public Sector
+347,Public Sector
+348,Enterprise
+349,Commercial
+350,Enterprise
+351,Public Sector
+352,Commercial
+353,Public Sector
+354,Global Strategic
+355,Public Sector
+356,Enterprise
+357,Public Sector
+358,Enterprise
+359,Global Strategic
+360,Enterprise
+361,Commercial
+362,Enterprise
+363,Commercial
+364,Commercial
+365,Enterprise
+366,Commercial
+367,Enterprise
+368,Commercial
+369,Global Strategic
+370,Public Sector
+371,Commercial
+372,Commercial
+373,Commercial
+374,Commercial
+375,Enterprise
+376,Global Strategic
+377,Commercial
+378,Enterprise
+379,Enterprise
+380,Commercial
+381,Commercial
+382,Enterprise
+383,Enterprise
+384,Enterprise
+385,Enterprise
+386,Enterprise
+387,Enterprise
+388,Enterprise
+389,Public Sector
+390,Commercial
+391,Public Sector
+392,Commercial
+393,Enterprise
+394,Commercial
+395,Global Strategic
+396,Enterprise
+397,Enterprise
+398,Commercial
+399,Commercial
+400,Enterprise
+401,Enterprise
+402,Enterprise
+403,Enterprise
+404,Public Sector
+405,Commercial
+406,Enterprise
+407,Global Strategic
+408,Commercial
+409,Commercial
+410,Enterprise
+411,Commercial
+412,Commercial
+413,Commercial
+414,Enterprise
+415,Enterprise
+416,Global Strategic
+417,Enterprise
+418,Enterprise
+419,Commercial
+420,Global Strategic
+421,Enterprise
+422,Commercial
+423,Enterprise
+424,Commercial
+425,Commercial
+426,Enterprise
+427,Commercial
+428,Global Strategic
+429,Commercial
+430,Commercial
+431,Global Strategic
+432,Enterprise
+433,Enterprise
+434,Public Sector
+435,Commercial
+436,Global Strategic
+437,Enterprise
+438,Commercial
+439,Enterprise
+440,Commercial
+441,Commercial
+442,Public Sector
+443,Commercial
+444,Public Sector
+445,Public Sector
+446,Commercial
+447,Commercial
+448,Commercial
+449,Commercial
+450,Commercial

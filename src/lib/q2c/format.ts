@@ -8,6 +8,7 @@ export const fmtUsd = (v: number | null) => {
 };
 export const fmtDays = (v: number | null, dp = 2) => (v == null ? "—" : `${v.toFixed(dp)}`);
 export const fmtPct = (v: number | null, dp = 1) => (v == null ? "—" : `${(v * 100).toFixed(dp)}%`);
-export const fmtInt = (v: number | null) => (v == null ? "—" : Math.round(v).toLocaleString("en-GB"));
+export const fmtInt = (v: number | null) =>
+  v == null ? "—" : Math.round(v).toLocaleString("en-GB");
 export const fmtSigned = (v: number, s: string) =>
   `${parseFloat(s.replace(/[^0-9.]/g, "")) === 0 ? "±" : v > 0 ? "+" : v < 0 ? "−" : "±"}${s}`;

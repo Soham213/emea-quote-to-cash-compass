@@ -36,11 +36,13 @@ export function Panel({
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 max-w-3xl">
           {eyebrow && (
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {eyebrow}
             </p>
           )}
-          <h3 className="text-base font-semibold leading-snug text-foreground md:text-lg">{title}</h3>
+          <h3 className="text-base font-semibold leading-snug text-foreground md:text-lg">
+            {title}
+          </h3>
           {subtitle && <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -79,13 +81,16 @@ export function PillSelect({
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={disabled}
-        className="glass-strong inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-foreground outline-none transition-colors hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+        className="glass-strong inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-foreground outline-none transition-colors hover:bg-neutral-soft focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
       >
         <span className="text-muted-foreground">{label}</span>
         <span className="max-w-[12rem] truncate">{current?.label ?? value}</span>
         <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-80 min-w-[12rem] overflow-y-auto rounded-xl">
+      <DropdownMenuContent
+        align="end"
+        className="max-h-80 min-w-[12rem] overflow-y-auto rounded-xl"
+      >
         {options.map((o) => (
           <DropdownMenuItem
             key={o.value}
@@ -96,7 +101,7 @@ export function PillSelect({
               {o.label}
               {o.hint && <span className="ml-2 text-muted-foreground">{o.hint}</span>}
             </span>
-            {o.value === value && <Check className="h-3.5 w-3.5 text-primary" />}
+            {o.value === value && <Check className="h-3.5 w-3.5 text-foreground" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

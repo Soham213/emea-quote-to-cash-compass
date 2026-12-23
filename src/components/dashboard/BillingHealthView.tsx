@@ -14,7 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { moversQ, syncQ } from "@/lib/q2c/query-options";
-import { rankMovers, recordFailureRate, syncRoseWithBilling } from "@/lib/q2c/metrics";
+import { rankMovers, recordFailureRate } from "@/lib/q2c/metrics";
 import { fmtDays, fmtInt, fmtPct, fmtSigned } from "@/lib/q2c/format";
 import { ChartTooltipBox, Panel, PillSelect } from "./ui";
 import { cn } from "@/lib/utils";
@@ -58,19 +58,24 @@ export function BillingHealthView({
   });
   const countriesInSync = meta.countries.filter((c) => sync.some((r) => r.country === c.code));
   const hiName = meta.countries.find((c) => c.code === country)?.name ?? country;
-  const chName = channel === "all" ? "all channels" : (meta.channels.find((c) => c.code === channel)?.name ?? channel);
+  const chName =
+    channel === "all"
+      ? "all channels"
+      : (meta.channels.find((c) => c.code === channel)?.name ?? channel);
   const hiSeries = sync.filter((r) => r.country === country);
 
   // Record-level failure rate for a set of quarters, for the highlighted country or everyone else.
   const windowRate = (qs: string[], mine: boolean) =>
-    recordFailureRate(sync.filter((r) => qs.includes(r.quarter) && (r.country === country) === mine));
+    recordFailureRate(
+      sync.filter((r) => qs.includes(r.quarter) && (r.country === country) === mine),
+    );
   const hiPrior = windowRate(movers.priorQuarters, true);
   const hiLast = windowRate(movers.lastQuarters, true);
   const otPrior = windowRate(movers.priorQuarters, false);
   const otLast = windowRate(movers.lastQuarters, false);
   const rowHeight = 30;
-  const selectedMatches = !!worst && worst.country === country && (worst.channel === channel || channel === "all");
-  const rose = syncRoseWithBilling(hiPrior, hiLast, otPrior, otLast);
+  const selectedMatches =
+    !!worst && worst.country === country && (worst.channel === channel || channel === "all");
   const pct = (v: number | null) => fmtPct(v, v != null && v < 0.1 ? 2 : 1);
 
   // Same windows and numbers as the panel title and takeaway.
@@ -85,9 +90,7 @@ export function BillingHealthView({
       busy={deferredChannel !== channel}
       title={
         worst
-          ? selectedMatches && rose
-            ? `Billing slowed most in ${worst.countryName} · ${worst.channelName}, where sync record failures also rose over the same quarters`
-            : `Billing slowed most in ${worst.countryName} · ${worst.channelName}`
+          ? `Billing slowed most in ${worst.countryName} · ${worst.channelName}`
           : "No country and channel has billed lines in both windows"
       }
       subtitle="Click a bar to follow that country and channel on the sync chart."
@@ -95,7 +98,7 @@ export function BillingHealthView({
         worst
           ? `${worst.countryName} · ${worst.channelName} order-to-bill went from ${fmtDays(worst.prior)} to ${fmtDays(worst.last)} days (${priorLbl} → ${lastLbl}); ${
               selectedMatches
-                ? `over the same quarters ${hiName}'s ${chName} sync record failure rate went from ${pct(hiPrior)} to ${pct(hiLast)}, while other countries went from ${pct(otPrior)} to ${pct(otLast)}${rose ? ", so the billing delay moves with the sync failures" : ""}.`
+                ? `over the same quarters ${hiName}'s ${chName} sync record failure rate went from ${pct(hiPrior)} to ${pct(hiLast)}, while other countries went from ${pct(otPrior)} to ${pct(otLast)}.`
                 : `select it to compare with its sync failures.`
             } ${movers.lastQuarters.includes("Q3 2026") ? "Q3 2026 is still open and only includes lines already billed." : ""}`
           : undefined
@@ -107,10 +110,13 @@ export function BillingHealthView({
           <div className="mb-2 flex items-start justify-between gap-3">
             <div>
               <h4 className="text-sm font-semibold text-foreground">
-                {worst ? `${worst.countryName} · ${worst.channelName} added ${worst.change.toFixed(1)} days to order-to-bill` : "Order-to-bill change"}
+                {worst
+                  ? `${worst.countryName} · ${worst.channelName} added ${worst.change.toFixed(1)} days to order-to-bill`
+                  : "Order-to-bill change"}
               </h4>
               <p className="text-[11px] text-muted-foreground">
-                Avg order-to-bill days, billed lines by quote date · {priorLbl} vs {lastLbl} · worst mover first
+                Avg order-to-bill days, billed lines by quote date · {priorLbl} vs {lastLbl} · worst
+                mover first
               </p>
             </div>
             <button
@@ -142,9 +148,21 @@ export function BillingHealthView({
                   type="number"
                   tickLine={false}
                   axisLine={false}
-                  label={{ value: "Average order-to-bill days", position: "insideBottom", offset: -12 }}
+                  label={{
+                    value: "Average order-to-bill days",
+                    position: "insideBottom",
+                    offset: -12,
+                  }}
                 />
-                <YAxis type="category" dataKey="label" width={215} tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 11 }} />
+                <YAxis
+                  type="category"
+                  dataKey="label"
+                  width={215}
+                  tickLine={false}
+                  axisLine={false}
+                  interval={0}
+                  tick={{ fontSize: 11 }}
+                />
                 <Tooltip
                   cursor={{ fill: "var(--neutral-soft)", opacity: 0.7 }}
                   content={({ payload }) => {
@@ -153,23 +171,41 @@ export function BillingHealthView({
                     return (
                       <ChartTooltipBox>
                         <p className="font-semibold">{p.label}</p>
-                        <p>{priorLbl}: {fmtDays(p.prior)} d · {fmtInt(p.priorLines)} lines</p>
-                        <p>{lastLbl}: {fmtDays(p.last)} d · {fmtInt(p.lastLines)} lines</p>
+                        <p>
+                          {priorLbl}: {fmtDays(p.prior)} d · {fmtInt(p.priorLines)} lines
+                        </p>
+                        <p>
+                          {lastLbl}: {fmtDays(p.last)} d · {fmtInt(p.lastLines)} lines
+                        </p>
                         <p className="font-semibold">Change {p.changeLabel}</p>
                       </ChartTooltipBox>
                     );
                   }}
                 />
-                <Bar dataKey="prior" fill="var(--chart-muted)" radius={[0, 4, 4, 0]} className="cursor-pointer">
+                <Bar
+                  dataKey="prior"
+                  fill="var(--chart-muted)"
+                  radius={[0, 4, 4, 0]}
+                  className="cursor-pointer"
+                >
                   {shown.map((r) => (
                     <Cell key={r.label} fillOpacity={isSel(r, country, channel) ? 1 : 0.7} />
                   ))}
                 </Bar>
-                <Bar dataKey="last" fill="var(--chart-ink)" radius={[0, 4, 4, 0]} className="cursor-pointer">
+                <Bar
+                  dataKey="last"
+                  fill="var(--chart-ink)"
+                  radius={[0, 4, 4, 0]}
+                  className="cursor-pointer"
+                >
                   {shown.map((r) => (
                     <Cell key={r.label} fillOpacity={isSel(r, country, channel) ? 1 : 0.55} />
                   ))}
-                  <LabelList dataKey="changeLabel" position="right" style={{ fontSize: 11, fontWeight: 600, fill: "var(--foreground)" }} />
+                  <LabelList
+                    dataKey="changeLabel"
+                    position="right"
+                    style={{ fontSize: 11, fontWeight: 600, fill: "var(--foreground)" }}
+                  />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -182,13 +218,18 @@ export function BillingHealthView({
             <div>
               <h4 className="text-sm font-semibold text-foreground">{syncTitle}</h4>
               <p className="text-[11px] text-muted-foreground">
-                Failed records ÷ records processed, all 7 source channels, by sync quarter · one line per country
+                Failed records ÷ records processed,{" "}
+                {channel === "all" ? "all 7 source channels" : chName}, by sync quarter · one line
+                per country
               </p>
             </div>
             <PillSelect
               label="Channel"
               value={channel}
-              options={[{ value: "all", label: "All channels" }, ...meta.channels.map((c) => ({ value: c.code, label: c.name }))]}
+              options={[
+                { value: "all", label: "All channels" },
+                ...meta.channels.map((c) => ({ value: c.code, label: c.name })),
+              ]}
               onChange={(v) => set({ bc: v })}
             />
           </div>
@@ -200,7 +241,9 @@ export function BillingHealthView({
                 onClick={() => set({ hc: c.code })}
                 className={cn(
                   "rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
-                  c.code === country ? "bg-primary text-primary-foreground" : "bg-neutral-soft text-muted-foreground hover:bg-chart-faint hover:text-foreground",
+                  c.code === country
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-neutral-soft text-muted-foreground hover:bg-chart-faint hover:text-foreground",
                 )}
               >
                 {c.name}
@@ -210,14 +253,25 @@ export function BillingHealthView({
           <ResponsiveContainer width="100%" height={330}>
             <LineChart data={pivot} margin={{ top: 12, right: 16, left: 8, bottom: 22 }}>
               <CartesianGrid vertical={false} />
-              <XAxis dataKey="quarter" tickLine={false} axisLine={false} label={{ value: "Quarter (sync date)", position: "insideBottom", offset: -12 }} />
+              <XAxis
+                dataKey="quarter"
+                tickLine={false}
+                axisLine={false}
+                label={{ value: "Quarter (sync date)", position: "insideBottom", offset: -12 }}
+              />
               <YAxis
                 tickFormatter={(v: number) => `${Number((v * 100).toFixed(1))}%`}
                 tickLine={false}
                 axisLine={false}
                 width={52}
                 domain={[0, "auto"]}
-                label={{ value: "Record failure rate", angle: -90, position: "insideLeft", offset: 4, style: { textAnchor: "middle" } }}
+                label={{
+                  value: "Record failure rate",
+                  angle: -90,
+                  position: "insideLeft",
+                  offset: 4,
+                  style: { textAnchor: "middle" },
+                }}
               />
               <Tooltip
                 content={({ payload, label }) => {
@@ -229,7 +283,10 @@ export function BillingHealthView({
                       {sorted.map((p) => {
                         const name = meta.countries.find((c) => c.code === p.dataKey)?.name;
                         return (
-                          <p key={String(p.dataKey)} className={cn(p.dataKey === country && "font-semibold")}>
+                          <p
+                            key={String(p.dataKey)}
+                            className={cn(p.dataKey === country && "font-semibold")}
+                          >
                             {name}: {fmtPct(Number(p.value), 2)}
                           </p>
                         );
@@ -241,9 +298,22 @@ export function BillingHealthView({
               {countriesInSync
                 .filter((c) => c.code !== country)
                 .map((c) => (
-                  <Line key={c.code} dataKey={c.code} stroke="var(--chart-faint-line)" strokeWidth={1.25} dot={false} isAnimationActive={false} />
+                  <Line
+                    key={c.code}
+                    dataKey={c.code}
+                    stroke="var(--chart-faint-line)"
+                    strokeWidth={1.25}
+                    dot={false}
+                    isAnimationActive={false}
+                  />
                 ))}
-              <Line dataKey={country} stroke="var(--chart-ink)" strokeWidth={3} dot={{ r: 3.5, fill: "var(--chart-ink)" }} isAnimationActive={false} />
+              <Line
+                dataKey={country}
+                stroke="var(--chart-ink)"
+                strokeWidth={3}
+                dot={{ r: 3.5, fill: "var(--chart-ink)" }}
+                isAnimationActive={false}
+              />
             </LineChart>
           </ResponsiveContainer>
         </div>

@@ -1,0 +1,8 @@
+channel_sk,channel_code,channel_name,channel_category
+1,CCW,CCW Direct (Cisco Commerce Workspace),Direct Commerce
+2,SAP,SAP S/4HANA ERP (Order Sync),ERP
+3,SFDC,Salesforce CPQ (CRM Quote),CRM
+4,ORACLE,Oracle Billing (ERP Finance),ERP
+5,DISTI,Distributor EDI (Partner API),Partner
+6,PORTAL,Partner Portal (Self-Service),Partner
+7,MANUAL,Manual Spreadsheet (Email Intake),Manual
